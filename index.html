@@ -177,7 +177,7 @@
 <body>
 <div class="box">
   <div class="header">
-    <h1>🧱 Calculadora de Drywall</h1>
+    <h1>🧱 Calculadora de Drywall BRUTUS</h1>
     <p>Orçamento rápido para sua obra</p>
   </div>
 
@@ -331,6 +331,7 @@ function calcular() {
 
   const area = C * A;
   const perimetro = 2 * C + 2 * A;
+  const metroLinearExibido = C * A;
   const qtdMeio = Math.floor(A / E) + 1;
   const barrasMeio = Math.ceil((qtdMeio * C) / 3);
 
@@ -394,7 +395,7 @@ function calcular() {
     `${tipo === 'parede' ? 'Parede' : 'Teto'} — ${C}m × ${A}m — espaçamento ${E*100}cm`;
 
   document.getElementById('notaLista').innerHTML =
-    `<div class="nota-item"><span class="desc">Metro linear total (perímetro)</span><span class="qtd">${perimetro.toFixed(2)} m</span></div>` +
+    `<div class="nota-item"><span class="desc">Metro linear total (área)</span><span class="qtd">${metroLinearExibido.toFixed(2)} m²</span></div>` +
     itens.map(i =>
       `<div class="nota-item"><span class="desc">${i.desc}</span><span class="qtd">${i.qtd}</span></div>`
     ).join('') +
@@ -407,7 +408,7 @@ Tipo: ${tipo === 'parede' ? 'Parede' : 'Teto'}
 Medidas: ${C}m × ${A}m
 Espaçamento: ${E*100}cm
 Área: ${area.toFixed(2)} m²
-Metro linear total: ${perimetro.toFixed(2)} m
+Metro linear total: ${metroLinearExibido.toFixed(2)} m²
 
 Materiais:
 ${itens.map(i => `• ${i.desc}: ${i.qtd}`).join('\n')}
