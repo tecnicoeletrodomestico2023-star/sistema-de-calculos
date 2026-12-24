@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Drywall </title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .box {
+    width: 100%;
+    max-width: 600px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.3);
+    overflow: hidden;
+  }
+  .header {
+    background: linear-gradient(135deg, #0077cc, #00a8e8);
+    color: #fff;
+    padding: 24px;
+    text-align: center;
+  }
+  .header h1 { font-size: 22px; font-weight: 600; }
+  .header p { font-size: 13px; opacity: .9; margin-top: 4px; }
+  .form { padding: 24px; }
+  label {
+    display: block;
+    margin-top: 14px;
+    font-weight: 600;
+    color: #333;
+    font-size: 14px;
+  }
+  input, select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 6px;
+    border: 2px solid #e0e6ed;
+    border-radius: 10px;
+    font-size: 15px;
+    transition: border .2s;
+    background: #f9fbfd;
+  }
+  input:focus, select:focus {
+    border-color: #0077cc;
+    outline: none;
+    background: #fff;
+  }
+  button.calc {
+    margin-top: 22px;
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #0077cc, #00a8e8);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform .1s, box-shadow .2s;
+  }
+  button.calc:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,119,204,.4); }
+
+  .extras {
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 2px dashed #cbd5e1;
+  }
+  .extras h3 {
+    font-size: 15px;
+    color: #0077cc;
+    margin-bottom: 6px;
+  }
+  .extras p {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 12px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .grid .full { grid-column: 1 / -1; }
+
+  .borda-box {
+    margin-top: 18px;
+    padding: 14px;
+    background: #eef6ff;
+    border-radius: 12px;
+    border: 1px solid #cfe3f7;
+  }
+  .borda-box h4 {
+    font-size: 14px;
+    color: #005fa3;
+    margin-bottom: 8px;
+  }
+  .borda-box .grid { gap: 10px; }
+
+  .cantoneira-extra {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed #cfe3f7;
+  }
+
+  .nota {
+    margin: 0 24px 24px;
+    background: #f8fafc;
+    border: 1px solid #e0e6ed;
+    border-radius: 14px;
+    padding: 20px;
+    display: none;
+  }
+  .nota-header {
+    text-align: center;
+    border-bottom: 2px dashed #cbd5e1;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+  }
+  .nota-header h2 { font-size: 18px; color: #0077cc; }
+  .nota-header p { font-size: 12px; color: #64748b; margin-top: 2px; }
+  .nota-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px dashed #e2e8f0;
+    font-size: 14px;
+  }
+  .nota-item:last-child { border: none; }
+  .nota-item .desc { color: #334155; }
+  .nota-item .qtd { font-weight: 700; color: #0077cc; }
+  .nota-total {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 2px solid #0077cc;
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 15px;
+    color: #0077cc;
+  }
+  .nota-obs {
+    margin-top: 12px;
+    font-size: 11px;
+    color: #94a3b8;
+    text-align: center;
+  }
+  .btn-whats {
+    margin: 0 24px 24px;
+    width: calc(100% - 48px);
+    padding: 14px;
+    background: linear-gradient(135deg, #25D366, #128C7E);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform .1s, box-shadow .2s;
+  }
+  .btn-whats:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(37,211,102,.4); }
+  .btn-whats svg { width: 20px; height: 20px; fill: #fff; }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="header">
+    <h1>🧱 Calculadora de Drywall BRUTUS </h1>
+    <p>Orçamento rápido para sua obra</p>
+  </div>
+
+  <div class="form">
+    <label>Tipo de estrutura</label>
+    <select id="tipo">
+      <option value="parede">Parede</option>
+      <option value="teto">Teto (forro)</option>
+    </select>
+
+    <label>Comprimento (m)</label>
+    <input type="number" id="comprimento" step="0.01" placeholder="Ex: 4">
+
+    <label id="labelAltura">Altura da parede (m)</label>
+    <input type="number" id="altura" step="0.01" placeholder="Ex: 2.80">
+
+    <label>Espaçamento da ferragem</label>
+    <select id="espacamento">
+      <option value="0.40">40 cm (reforçado)</option>
+      <option value="0.60">60 cm (padrão)</option>
+    </select>
+
+    <!-- BORDA DO TETO -->
+    <div class="borda-box" id="bordaTeto" style="display:none;">
+      <h4>🏗️ Borda do teto</h4>
+      <div class="grid">
+        <div>
+          <label>Tipo de borda</label>
+          <select id="tipoBorda" onchange="toggleCantoneiraExtra()">
+            <option value="tabica">Tabica (padrão)</option>
+            <option value="cantoneira">Cantoneira</option>
+          </select>
+        </div>
+        <div>
+          <label>Quantidade (barras de 3m)</label>
+          <input type="number" id="qtdBorda" min="0" placeholder="Automático se vazio">
+        </div>
+      </div>
+
+      <!-- CAMPO EXTRA: só aparece se escolher tabica -->
+      <div class="cantoneira-extra" id="cantoneiraExtra" style="display:none;">
+        <div class="grid">
+          <div>
+            <label>Adicionar cantoneiras (barras de 3m)</label>
+            <input type="number" id="qtdCantoneiraExtra" min="0" placeholder="Ex: 6">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="extras">
+      <h3>🔧 Itens extras (opcional)</h3>
+      <p>Informe as quantidades que você quer incluir na nota.</p>
+
+      <div class="grid">
+        <div>
+          <label>Tirantes</label>
+          <input type="number" id="tirantes" min="0" placeholder="Ex: 10">
+        </div>
+        <div>
+          <label>Reguladores</label>
+          <input type="number" id="reguladores" min="0" placeholder="Ex: 10">
+        </div>
+
+        <div>
+          <label>Parafuso GN25 (caixa 1000 un)</label>
+          <input type="number" id="caixasGN25" min="0" placeholder="Ex: 1">
+        </div>
+
+        <div>
+          <label>Bucha 6 + parafuso (pacote fechado)</label>
+          <select id="buchaParafuso">
+            <option value="0">Não incluir</option>
+            <option value="50">Pacote 50 un (juntos)</option>
+            <option value="100">Pacote 100 un (juntos)</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Pregos de aço</label>
+          <input type="number" id="pregos" min="0" placeholder="Ex: 100">
+        </div>
+
+        <div>
+          <label>Massa (kg)</label>
+          <select id="massaKg">
+            <option value="0">Não incluir</option>
+            <option value="5">5 kg</option>
+            <option value="15">15 kg</option>
+            <option value="45">45 kg</option>
+          </select>
+        </div>
+
+        <div class="full">
+          <label>Fita</label>
+          <select id="fitaTipo">
+            <option value="0">Não incluir</option>
+            <option value="telaAzul">Fita tela azul (rolo)</option>
+            <option value="teladaBranca">Fita telada branca (rolo)</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Qtd. de rolos de fita</label>
+          <input type="number" id="fitaRolos" min="0" placeholder="Ex: 2">
+        </div>
+      </div>
+    </div>
+
+    <button class="calc" onclick="calcular()">Calcular Materiais</button>
+  </div>
+
+  <div class="nota" id="nota">
+    <div class="nota-header">
+      <h2>📋 Nota de Materiais</h2>
+      <p id="notaTipo"></p>
+    </div>
+    <div id="notaLista"></div>
+    <div class="nota-obs">Valores calculados com base nas medidas informadas.</div>
+  </div>
+
+  <button class="btn-whats" id="btnWhats" onclick="enviarWhats()">
+    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.71.306 1.263.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+    Enviar pelo WhatsApp
+  </button>
+</div>
+
+<script>
+document.getElementById('tipo').addEventListener('change', function() {
+  document.getElementById('labelAltura').textContent =
+    this.value === 'parede' ? 'Altura da parede (m)' : 'Largura do teto (m)';
+  document.getElementById('bordaTeto').style.display =
+    this.value === 'teto' ? 'block' : 'none';
+  toggleCantoneiraExtra();
+});
+
+function toggleCantoneiraExtra() {
+  const tipoBorda = document.getElementById('tipoBorda').value;
+  const extra = document.getElementById('cantoneiraExtra');
+  extra.style.display = tipoBorda === 'tabica' ? 'block' : 'none';
+}
+
+let notaTexto = '';
+
+function calcular() {
+  const tipo = document.getElementById('tipo').value;
+  const C = parseFloat(document.getElementById('comprimento').value);
+  const A = parseFloat(document.getElementById('altura').value);
+  const E = parseFloat(document.getElementById('espacamento').value);
+
+  if (!C || !A) { alert('Preencha comprimento e altura/largura.'); return; }
+
+  const area = C * A;
+  const perimetro = 2 * C + 2 * A;
+  const qtdMeio = Math.floor(A / E) + 1;
+  const barrasMeio = Math.ceil((qtdMeio * C) / 3);
+
+  let barrasBorda, nomeBorda;
+  let cantoneiraExtraQtd = 0;
+
+  if (tipo === 'parede') {
+    barrasBorda = Math.ceil(perimetro / 3);
+    nomeBorda = 'Guias';
+  } else {
+    const tipoBorda = document.getElementById('tipoBorda').value;
+    const qtdManual = parseInt(document.getElementById('qtdBorda').value) || 0;
+    nomeBorda = tipoBorda === 'cantoneira' ? 'Cantoneira' : 'Tabica';
+    barrasBorda = qtdManual > 0 ? qtdManual : Math.ceil(perimetro / 3);
+
+    // Se escolheu tabica, pega cantoneiras extras
+    if (tipoBorda === 'tabica') {
+      cantoneiraExtraQtd = parseInt(document.getElementById('qtdCantoneiraExtra').value) || 0;
+    }
+  }
+
+  const ferragemTotal = barrasMeio + barrasBorda + cantoneiraExtraQtd;
+
+  const areaPlacas = tipo === 'parede' ? area * 2 : area;
+  const placaQtd = Math.ceil((areaPlacas / 2.16) * 1.10);
+
+  const nomeMeio = tipo === 'parede' ? 'Montantes' : 'F530';
+
+  const itens = [
+    { desc: 'Placas de drywall (1,20×1,80)', qtd: `${placaQtd} un` },
+    { desc: `${nomeMeio} (3m)`, qtd: `${barrasMeio} barras` },
+    { desc: `${nomeBorda} (3m)`, qtd: `${barrasBorda} barras` }
+  ];
+
+  if (cantoneiraExtraQtd > 0) {
+    itens.push({ desc: 'Cantoneira extra (3m)', qtd: `${cantoneiraExtraQtd} barras` });
+  }
+
+  const tirantes = parseInt(document.getElementById('tirantes').value) || 0;
+  const reguladores = parseInt(document.getElementById('reguladores').value) || 0;
+  const caixasGN25 = parseInt(document.getElementById('caixasGN25').value) || 0;
+  const buchaParafuso = parseInt(document.getElementById('buchaParafuso').value) || 0;
+  const pregos = parseInt(document.getElementById('pregos').value) || 0;
+  const massaKg = parseInt(document.getElementById('massaKg').value) || 0;
+  const fitaTipo = document.getElementById('fitaTipo').value;
+  const fitaRolos = parseInt(document.getElementById('fitaRolos').value) || 0;
+
+  if (tirantes > 0) itens.push({ desc: 'Tirantes', qtd: `${tirantes} un` });
+  if (reguladores > 0) itens.push({ desc: 'Reguladores', qtd: `${reguladores} un` });
+  if (caixasGN25 > 0) itens.push({ desc: 'Parafuso GN25 (caixa 1000 un)', qtd: `${caixasGN25} cx` });
+  if (buchaParafuso > 0) itens.push({ desc: `Bucha 6 + parafuso (pacote ${buchaParafuso} un)`, qtd: `${buchaParafuso} un` });
+  if (pregos > 0) itens.push({ desc: 'Pregos de aço', qtd: `${pregos} un` });
+  if (massaKg > 0) itens.push({ desc: 'Massa para drywall', qtd: `${massaKg} kg` });
+  if (fitaTipo !== '0' && fitaRolos > 0) {
+    const nomeFita = fitaTipo === 'telaAzul' ? 'Fita tela azul' : 'Fita telada branca';
+    itens.push({ desc: `${nomeFita} (rolo)`, qtd: `${fitaRolos} rolo(s)` });
+  }
+
+  document.getElementById('notaTipo').textContent =
+    `${tipo === 'parede' ? 'Parede' : 'Teto'} — ${C}m × ${A}m — espaçamento ${E*100}cm`;
+
+  document.getElementById('notaLista').innerHTML =
+    `<div class="nota-item"><span class="desc">Metro linear total (perímetro)</span><span class="qtd">${perimetro.toFixed(2)} m</span></div>` +
+    itens.map(i =>
+      `<div class="nota-item"><span class="desc">${i.desc}</span><span class="qtd">${i.qtd}</span></div>`
+    ).join('') +
+    `<div class="nota-total"><span>Total de ferragem (3m)</span><span>${ferragemTotal} barras</span></div>`;
+
+  notaTexto =
+`📋 NOTA DE MATERIAIS — DRYWALL
+
+Tipo: ${tipo === 'parede' ? 'Parede' : 'Teto'}
+Medidas: ${C}m × ${A}m
+Espaçamento: ${E*100}cm
+Área: ${area.toFixed(2)} m²
+Metro linear total: ${perimetro.toFixed(2)} m
+
+Materiais:
+${itens.map(i => `• ${i.desc}: ${i.qtd}`).join('\n')}
+* Total ferragem (3m): ${ferragemTotal} barras
+
+Obrigado!`;
+
+  document.getElementById('nota').style.display = 'block';
+  document.getElementById('btnWhats').style.display = 'flex';
+}
+
+function enviarWhats() {
+  const url = 'https://wa.me/?text=' + encodeURIComponent(notaTexto);
+  window.open(url, '_blank');
+}
+</script>
+</body>
+</html>
