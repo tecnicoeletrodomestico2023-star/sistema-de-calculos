@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Calculadora de Drywall </title>
+<title>Calculadora de Drywall</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -177,7 +177,7 @@
 <body>
 <div class="box">
   <div class="header">
-    <h1>🧱 Calculadora de Drywall BRUTUS </h1>
+    <h1>🧱 Calculadora de Drywall</h1>
     <p>Orçamento rápido para sua obra</p>
   </div>
 
@@ -217,7 +217,6 @@
         </div>
       </div>
 
-      <!-- CAMPO EXTRA: só aparece se escolher tabica -->
       <div class="cantoneira-extra" id="cantoneiraExtra" style="display:none;">
         <div class="grid">
           <div>
@@ -316,8 +315,8 @@ document.getElementById('tipo').addEventListener('change', function() {
 
 function toggleCantoneiraExtra() {
   const tipoBorda = document.getElementById('tipoBorda').value;
-  const extra = document.getElementById('cantoneiraExtra');
-  extra.style.display = tipoBorda === 'tabica' ? 'block' : 'none';
+  document.getElementById('cantoneiraExtra').style.display =
+    tipoBorda === 'tabica' ? 'block' : 'none';
 }
 
 let notaTexto = '';
@@ -347,7 +346,6 @@ function calcular() {
     nomeBorda = tipoBorda === 'cantoneira' ? 'Cantoneira' : 'Tabica';
     barrasBorda = qtdManual > 0 ? qtdManual : Math.ceil(perimetro / 3);
 
-    // Se escolheu tabica, pega cantoneiras extras
     if (tipoBorda === 'tabica') {
       cantoneiraExtraQtd = parseInt(document.getElementById('qtdCantoneiraExtra').value) || 0;
     }
@@ -355,8 +353,10 @@ function calcular() {
 
   const ferragemTotal = barrasMeio + barrasBorda + cantoneiraExtraQtd;
 
-  const areaPlacas = tipo === 'parede' ? area * 2 : area;
-  const placaQtd = Math.ceil((areaPlacas / 2.16) * 1.10);
+  // ✅ CORREÇÃO DAS PLACAS
+  // Área base (C × A) ÷ 2,16 → arredonda → se parede, ×2 (dois lados)
+  const placasBase = Math.ceil(area / 2.16);
+  const placaQtd = tipo === 'parede' ? placasBase * 2 : placasBase;
 
   const nomeMeio = tipo === 'parede' ? 'Montantes' : 'F530';
 
