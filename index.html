@@ -352,7 +352,7 @@ function calcular() {
     }
   }
 
-  const ferragemTotal = barrasMeio + barrasBorda + cantoneiraExtraQtd;
+  const ferragemTotal = qtdMeio + barrasBorda + cantoneiraExtraQtd;
 
   // ✅ CORREÇÃO DAS PLACAS
   // Área base (C × A) ÷ 2,16 → arredonda → se parede, ×2 (dois lados)
@@ -363,7 +363,7 @@ function calcular() {
 
   const itens = [
     { desc: 'Placas de drywall (1,20×1,80)', qtd: `${placaQtd} un` },
-    { desc: `${nomeMeio} (3m)`, qtd: `${barrasMeio} barras` },
+    { desc: `${nomeMeio}`, qtd: `${qtdMeio} un` },
     { desc: `${nomeBorda} (3m)`, qtd: `${barrasBorda} barras` }
   ];
 
